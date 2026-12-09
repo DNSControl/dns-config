@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+
+name: DNSControl-Example-Check
+
+on:
+    pull_request:
+        paths:
+            - "examples/dnsconfig.js"
+    push:
+        branches: [main]
+        paths:
+            - "examples/dnsconfig.js"
+
+permissions:
+    contents: read
+
+jobs:
+    check:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout repo
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - name: Check example DNS config
+              uses: DNSControl/dnscontrol-action@ae61ea8ff214e6dba00d32fd79c1e0964d84d6d0 # v1.4.0
+              with:
+                  cmdargs: check
+                  dnsconfig_file: examples/dnsconfig.js
+                  creds_file: creds.json

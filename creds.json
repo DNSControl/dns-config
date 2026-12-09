@@ -3,5 +3,12 @@
         "TYPE": "GANDI_V5",
         "sharing_id": "$GANDI_MAIN_SHARING_ID",
         "token": "$GANDI_MAIN_TOKEN"
+    },
+    "none": {
+        "TYPE": "BIND",
+        "directory": "zones"
+    },
+    "registrar_none": {
+        "TYPE": "NONE"
     }
 }

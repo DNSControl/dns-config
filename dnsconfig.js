@@ -10,7 +10,6 @@
 var REG_GANDI_MAIN = NewRegistrar("gandi_main");
 var DSP_GANDI_MAIN = NewDnsProvider("gandi_main");
 
-var PROVIDER_NONE = NewRegistrar("none");
 var PROVIDER_BIND = NewDnsProvider("bind");
 
 // Macros:
