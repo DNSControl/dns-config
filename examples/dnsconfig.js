@@ -1,7 +1,7 @@
-// Documentation example only. This local BIND service does not update hosted DNS.
+// Documentation example only. Inspect it with dnscontrol check or print-ir.
 D(
     "example.com",
-    REGISTRAR("registrar_none"),
+    REGISTRAR(),
     { no_ns: "true" },
     SERVICE("none"),
     DefaultTTL("1h"),

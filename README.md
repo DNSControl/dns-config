@@ -10,7 +10,7 @@ Clone this repo as a starting point for your own organization's DNS-as-Code use.
 
 1. Clone this repo. Give it a name appropriate for your organization (`dns-config` is suggested).
 2. Update `.github/workflows/pr_preview.yml` and `.github/workflows/pr_push.yml` to use the credentials based on whether you use Method 1, 2 or 3 (see https://github.com/DNSControl/dnscontrol-action/blob/main/README.md)
-3. Review the `examples/dnsconfig.js` documentation zone. Its `SERVICE("none")` entry writes to a local BIND zone file rather than hosted DNS, so it is safe to use for learning. Add your own domain to `dnsconfig.js` and select its real registrar and DNS service.
+3. Review the `examples/dnsconfig.js` documentation zone. Add your own domain to `dnsconfig.js` and select its real registrar and DNS service.
 
     Alternatively, run [`dnscontrol init`](https://docs.dnscontrol.org/commands/init) (requires [DNSControl installed locally](https://docs.dnscontrol.org/getting-started/getting-started#id-1.-install-the-software)). It asks for your DNS provider and registrar, verifies your credentials, writes `dnsconfig.js` for your own domains including the records that already exist, and adds your credentials to `creds.json`.
 
@@ -23,12 +23,13 @@ Clone this repo as a starting point for your own organization's DNS-as-Code use.
 ## Example records
 
 The `examples/dnsconfig.js` zone demonstrates a web host with A, AAAA, and CNAME records,
-a one-hour default TTL, and a five-minute override for `api`. `SERVICE("none")`
-uses the local BIND zone-file provider configured under the `none` key in
-`creds.json`, so this example does not update hosted DNS. It also includes
-optional CAA and mail records. Replace the certificate authority, mail host, and
-SPF policy with values from your providers before adapting those records for a
-real domain.
+a one-hour default TTL, and a five-minute override for `api`. It uses
+`REGISTRAR()` to leave delegation unmanaged and `SERVICE("none")` for local
+validation without provider credentials.
+
+The example also includes CAA and mail records. Replace the certificate
+authority, mail host, and SPF policy with values from your providers before
+adapting those records for a real domain.
 
 Validate the configuration locally with:
 
@@ -37,9 +38,9 @@ dnscontrol check --config examples/dnsconfig.js
 ```
 
 This checks the configuration without contacting a DNS provider. Use
-`dnscontrol preview --config examples/dnsconfig.js --domains example.com` to
-review the sample zone-file changes before merging. A preview of the live domain
-is available with `dnscontrol preview`; `dnscontrol push` applies live changes.
+`dnscontrol print-ir --config examples/dnsconfig.js --pretty` to inspect the
+normalized example records. `dnscontrol preview` requires a DNS service backend,
+so use it for your live domain after configuring your provider.
 
 The example file has its own GitHub Actions check. The live domain remains in
 `dnsconfig.js` and continues to use the existing preview and push workflows.

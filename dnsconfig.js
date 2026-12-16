@@ -5,13 +5,6 @@
 // $ brew install prettier
 // $ prettier --write dnsconfig.js
 
-// Services:
-
-var REG_GANDI_MAIN = NewRegistrar("gandi_main");
-var DSP_GANDI_MAIN = NewDnsProvider("gandi_main");
-
-var PROVIDER_BIND = NewDnsProvider("bind");
-
 // Macros:
 
 var GOOGLE_WORKPLACE_MX = [MX("@", 1, "smtp.google.com.", TTL("7d"))];
@@ -20,8 +13,8 @@ var GOOGLE_WORKPLACE_MX = [MX("@", 1, "smtp.google.com.", TTL("7d"))];
 
 D(
     "best-spaghetti-sauce-ever.com", // Domain or zone
-    REG_GANDI_MAIN, // Registrar
-    DnsProvider(DSP_GANDI_MAIN), // DNS Service
+    REGISTRAR("gandi_main"),
+    SERVICE("gandi_main"),
 
     // Records:
 
