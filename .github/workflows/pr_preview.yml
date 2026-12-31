@@ -26,9 +26,18 @@ env:
 
   
 jobs:
+  #
+  # PRs from forks get no secrets and a read-only GITHUB_TOKEN, so a preview
+  # (which needs provider credentials) and its PR comment would both fail.
+  # Run the credentialed preview only for PRs from this repository; forks get
+  # the credential-free "check-fork" job below instead.
+  #
+  # Do not switch to pull_request_target to give forks access to secrets: a
+  # fork could edit creds.json or dnsconfig.js to send them elsewhere.
+  #
   preview:
     runs-on: ubuntu-latest
-    if: ${{ !cancelled() }}
+    if: github.event.pull_request.head.repo.full_name == github.repository
     steps:
       -
         name: Checkout repo
@@ -104,3 +113,23 @@ jobs:
           post_pr_comment: true
           post_summary: true
           check: true
+
+  #
+  # Fork PRs: validate dnsconfig.js without contacting any provider.
+  #
+  check-fork:
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.head.repo.full_name != github.repository
+    permissions:
+      contents: read
+    steps:
+      -
+        name: Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      -
+        name: dnscontrol check
+        uses: DNSControl/dnscontrol-action@ae61ea8ff214e6dba00d32fd79c1e0964d84d6d0
+        with:
+          cmdargs: check
