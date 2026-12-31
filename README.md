@@ -1,25 +1,49 @@
 # dns-config: DNS Infrastructure for OUR_ORG
 
 This repo stores our DNS Domains and records as "infrastructure as code" for our
-organization.  The GitHub actions allow full "gitops" updates for our DNS
+organization. The GitHub actions allow full "gitops" updates for our DNS
 infrastructure. All updates are done via PR.
-
 
 ## Clone this repo!
 
 Clone this repo as a starting point for your own organization's DNS-as-Code use.
 
 1. Clone this repo. Give it a name appropriate for your organization (`dns-config` is suggested).
-2. Update `.github/workflows/pr_preview.yml` and  `.github/workflows/pr_push.yml` to use the credentials based on whether you use Method 1, 2 or 3 (see https://github.com/DNSControl/dnscontrol-action/blob/main/README.md)
-3. Update `dnsconfig.js` to include example.com and one of your domains (start with a non-production domain).
+2. Update `.github/workflows/pr_preview.yml` and `.github/workflows/pr_push.yml` to use the credentials based on whether you use Method 1, 2 or 3 (see https://github.com/DNSControl/dnscontrol-action/blob/main/README.md)
+3. Review the `examples/dnsconfig.js` documentation zone. Add your own domain to `dnsconfig.js` and select its real registrar and DNS service.
 
-   Alternatively, run [`dnscontrol init`](https://docs.dnscontrol.org/commands/init) (requires [DNSControl installed locally](https://docs.dnscontrol.org/getting-started/getting-started#id-1.-install-the-software)). It asks for your DNS provider and registrar, verifies your credentials and replaces the example `dnsconfig.js` with one for your own domains, including the records that already exist, and adds your credentials to `creds.json`.
+    Alternatively, run [`dnscontrol init`](https://docs.dnscontrol.org/commands/init) (requires [DNSControl installed locally](https://docs.dnscontrol.org/getting-started/getting-started#id-1.-install-the-software)). It asks for your DNS provider and registrar, verifies your credentials, writes `dnsconfig.js` for your own domains including the records that already exist, and adds your credentials to `creds.json`.
 
-   `init` writes your credentials into `creds.json` as plain text, so do not commit that file as is. Store it as a secret (Method 1) or replace each value with a `$VARIABLE` reference like the example `creds.json` does (Method 3).
+    `init` writes your credentials into `creds.json` as plain text, so do not commit that file as is. Store it as a secret (Method 1) or replace each value with a `$VARIABLE` reference like the example `creds.json` does (Method 3).
+
 4. Submit a PR, debug any auth issues.
 5. Add other domains. See https://docs.dnscontrol.org/getting-started/getting-started for tips.
 6. Update `README.md` to suit your organization. Delete this section.
 
+## Example records
+
+The `examples/dnsconfig.js` zone demonstrates a web host with A, AAAA, and CNAME records,
+a one-hour default TTL, and a five-minute override for `api`. It uses
+`REGISTRAR()` to leave delegation unmanaged and `SERVICE("none")` for local
+validation without provider credentials.
+
+The example also includes CAA and mail records. Replace the certificate
+authority, mail host, and SPF policy with values from your providers before
+adapting those records for a real domain.
+
+Validate the configuration locally with:
+
+```bash
+dnscontrol check --config examples/dnsconfig.js
+```
+
+This checks the configuration without contacting a DNS provider. Use
+`dnscontrol print-ir --config examples/dnsconfig.js --pretty` to inspect the
+normalized example records. `dnscontrol preview` requires a DNS service backend,
+so use it for your live domain after configuring your provider.
+
+The example file has its own GitHub Actions check. The live domain remains in
+`dnsconfig.js` and continues to use the existing preview and push workflows.
 
 ## Updates
 
